@@ -5,6 +5,8 @@
 
 <meta charset="UTF-8">
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>我的电子衣橱</title>
@@ -599,7 +601,44 @@ onclick="event.stopPropagation()"
 
 <script>
 
+const SUPABASE_URL = "https://vvlpahqbuzfnftdxeqat.supabase.co/rest/v1/";
 
+const SUPABASE_KEY = "sb_publishable_WxwbL4z9DhbPkiu2MQzGwA_iBMCO5f6";
+
+const supabaseClient =
+    window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+async function testSupabase() {
+
+    const { data, error } =
+        await supabaseClient
+        .from("outfits")
+        .select("*")
+        .limit(1);
+
+    if (error) {
+
+        console.error(
+            "Supabase连接失败：",
+            error
+        );
+
+        alert(
+            "Supabase连接失败，请打开F12查看错误。"
+        );
+
+        return;
+
+    }
+
+    console.log(
+        "Supabase连接成功！",
+        data
+    );
+
+}
 let imageData = "";
 
 let editingId = null;
@@ -949,6 +988,8 @@ function saveOutfit() {
     showCalendar();
 
     showOutfits();
+
+    testSupabase();
 
 }
 
