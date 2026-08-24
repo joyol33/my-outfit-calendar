@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>我的电子衣橱</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
+    background: #f5f3ef;
+    color: #333;
+    font-family: Arial, "Microsoft YaHei", sans-serif;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.header,
+.season-box,
+.calendar-box,
+.form {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin-top: 0;
+}
+
+.header p {
+    color: #777;
+}
+
+
+/* 四季 */
+
+.season-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.season-button {
+    flex: 1;
+    min-width: 120px;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #f0eee9;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.season-button.active {
+    background: #333;
+    color: white;
+}
+
+
+/* 日历 */
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.calendar-header button {
+    border: none;
+    background: #f0eee9;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.calendar-title {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.calendar-week,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.week {
+    text-align: center;
+    color: #999;
+    padding: 8px 0;
+}
+
+.day {
+    min-height: 105px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 6px;
+    cursor: pointer;
+    position: relative;
+}
+
+.day:hover {
+    background: #faf9f7;
+}
+
+.empty-day {
+    background: #fafafa;
+    cursor: default;
+}
+
+.day.has-outfit {
+    border: 2px solid #333;
+}
+
+.day-number {
+    font-size: 13px;
+    color: #777;
+}
+
+.day-photo {
+    width: 100%;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 7px;
+    margin-top: 5px;
+}
+
+.outfit-count {
+    position: absolute;
+    right: 5px;
+    top: 5px;
+    background: #333;
+    color: white;
+    padding: 2px 5px;
+    border-radius: 10px;
+    font-size: 11px;
+}
+
+
+/* 表单 */
+
+.editing-title {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 15px;
+    display: none;
+}
+
+label {
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+textarea {
+    height: 100px;
+    resize: vertical;
+}
+
+.preview {
+    width: 100%;
+    max-height: 450px;
+    object-fit: contain;
+    margin-top: 15px;
+    border-radius: 12px;
+    display: none;
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.save-button,
+.cancel-button {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.save-button {
+    background: #333;
+    color: white;
+}
+
+.cancel-button {
+    background: #eee;
+}
+
+
+/* 穿搭 */
+
+.outfit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.card img {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+.card-content {
+    padding: 18px;
+}
+
+.card-content h3 {
+    margin-top: 0;
+}
+
+.style-tag {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #f0eee9;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.note {
+    color: #666;
+    line-height: 1.6;
+    margin-top: 10px;
+}
+
+.date {
+    color: #999;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.card-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.edit-button,
+.delete-button {
+    flex: 1;
+    padding: 9px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.edit-button {
+    background: #333;
+    color: white;
+    border: none;
+}
+
+.delete-button {
+    background: white;
+    border: 1px solid #ddd;
+}
+
+
+/* 大图 */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal img {
+    max-width: 90%;
+    max-height: 90%;
+}
+
+.close {
+    position: absolute;
+    right: 30px;
+    top: 20px;
+    color: white;
+    font-size: 40px;
+    cursor: pointer;
+}
+
+
+/* 手机 */
+
+@media(max-width:800px) {
+
+    .outfit-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+}
+
+@media(max-width:550px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .outfit-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .day {
+        min-height: 70px;
+    }
+
+    .day-photo {
+        height: 40px;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+<div class="header">
+
+<h1>👗 我的电子衣橱</h1>
+
+<p>
+记录每天的穿搭，看看不同季节的自己都穿过什么。
+</p>
+
+</div>
+
+
+<!-- 四季 -->
+
+<div class="season-box">
+
+<h2>🌿 我的四季</h2>
+
+<div class="season-buttons">
+
+<button
+class="season-button active"
+onclick="selectSeason('spring')"
+>
+🌸 春季
+</button>
+
+<button
+class="season-button"
+onclick="selectSeason('summer')"
+>
+☀️ 夏季
+</button>
+
+<button
+class="season-button"
+onclick="selectSeason('autumn')"
+>
+🍂 秋季
+</button>
+
+<button
+class="season-button"
+onclick="selectSeason('winter')"
+>
+❄️ 冬季
+</button>
+
+</div>
+
+</div>
+
+
+<!-- 日历 -->
+
+<div class="calendar-box">
+
+<div class="calendar-header">
+
+<button onclick="previousMonth()">
+←
+</button>
+
+<div
+id="calendarTitle"
+class="calendar-title"
+>
+</div>
+
+<button onclick="nextMonth()">
+→
+</button>
+
+</div>
+
+
+<div class="calendar-week">
+
+<div class="week">日</div>
+<div class="week">一</div>
+<div class="week">二</div>
+<div class="week">三</div>
+<div class="week">四</div>
+<div class="week">五</div>
+<div class="week">六</div>
+
+</div>
+
+
+<div
+id="calendarGrid"
+class="calendar-grid"
+>
+</div>
+
+</div>
+
+
+<!-- 添加 -->
+
+<div class="form">
+
+<h2 id="formTitle">
+📸 添加今天的穿搭
+</h2>
+
+<div
+id="editingTitle"
+class="editing-title"
+>
+正在修改一套穿搭
+</div>
+
+
+<label>
+穿搭照片
+</label>
+
+<input
+type="file"
+id="photo"
+accept="image/*"
+onchange="previewImage()"
+>
+
+
+<img
+id="preview"
+class="preview"
+>
+
+
+<label>
+穿搭名称
+</label>
+
+<input
+type="text"
+id="name"
+placeholder="例如：周末散步穿搭"
+>
+
+
+<label>
+穿搭风格
+</label>
+
+<select id="style">
+
+<option>日系</option>
+<option>韩系</option>
+<option>休闲</option>
+<option>复古</option>
+<option>Clean Fit</option>
+<option>通勤</option>
+<option>约会</option>
+<option>运动</option>
+<option>其他</option>
+
+</select>
+
+
+<label>
+穿搭感受
+</label>
+
+<textarea
+id="note"
+placeholder="今天为什么这样搭？感觉怎么样？"
+></textarea>
+
+
+<div class="button-group">
+
+<button
+id="saveButton"
+class="save-button"
+onclick="saveOutfit()"
+>
+保存今天的穿搭
+</button>
+
+
+<button
+id="cancelButton"
+class="cancel-button"
+onclick="cancelEdit()"
+style="display:none;"
+>
+取消修改
+</button>
+
+</div>
+
+</div>
+
+
+<h2>
+📚 穿搭记录
+</h2>
+
+<div
+id="outfitList"
+class="outfit-grid"
+>
+</div>
+
+
+</div>
+
+
+<!-- 大图 -->
+
+<div
+id="imageModal"
+class="modal"
+onclick="closeImage()"
+>
+
+<span
+class="close"
+>
+×
+</span>
+
+<img
+id="largeImage"
+onclick="event.stopPropagation()"
+>
+
+</div>
+
+
+
+<script>
+
+
+let imageData = "";
+
+let editingId = null;
+
+
+/* 当前月份 */
+
+let currentYear =
+new Date().getFullYear();
+
+let currentMonth =
+new Date().getMonth();
+
+
+/* =========================
+   获取数据
+========================= */
+
+function getOutfits() {
+
+    return JSON.parse(
+        localStorage.getItem("outfits")
+    ) || [];
+
+}
+
+
+/* =========================
+   日期标准化
+========================= */
+
+/*
+兼容以前的数据：
+
+2026/8/23
+2026/08/23
+2026-8-23
+2026-08-23
+*/
+
+function normalizeDate(dateString) {
+
+    if (!dateString) {
+
+        return "";
+
+    }
+
+
+    const parts =
+        dateString.split(/[\/-]/);
+
+
+    if (parts.length !== 3) {
+
+        return dateString;
+
+    }
+
+
+    const year =
+        parts[0];
+
+
+    const month =
+        String(
+            parseInt(parts[1])
+        ).padStart(2,"0");
+
+
+    const day =
+        String(
+            parseInt(parts[2])
+        ).padStart(2,"0");
+
+
+    return `${year}-${month}-${day}`;
+
+}
+
+
+/* =========================
+   图片
+========================= */
+
+function previewImage() {
+
+    const file =
+        document
+        .getElementById("photo")
+        .files[0];
+
+
+    if (!file) return;
+
+
+    const reader =
+        new FileReader();
+
+
+    reader.onload =
+    function(e) {
+
+
+        const img =
+            new Image();
+
+
+        img.onload =
+        function() {
+
+
+            const canvas =
+                document
+                .createElement("canvas");
+
+
+            const max =
+                800;
+
+
+            let width =
+                img.width;
+
+
+            let height =
+                img.height;
+
+
+            if (width > max) {
+
+                height =
+                    height * max / width;
+
+                width = max;
+
+            }
+
+
+            if (height > max) {
+
+                width =
+                    width * max / height;
+
+                height = max;
+
+            }
+
+
+            canvas.width =
+                width;
+
+            canvas.height =
+                height;
+
+
+            const ctx =
+                canvas.getContext("2d");
+
+
+            ctx.drawImage(
+                img,
+                0,
+                0,
+                width,
+                height
+            );
+
+
+            imageData =
+                canvas.toDataURL(
+                    "image/jpeg",
+                    0.7
+                );
+
+
+            const preview =
+                document
+                .getElementById(
+                    "preview"
+                );
+
+
+            preview.src =
+                imageData;
+
+
+            preview.style.display =
+                "block";
+
+        };
+
+
+        img.src =
+            e.target.result;
+
+    };
+
+
+    reader.readAsDataURL(file);
+
+}
+
+
+/* =========================
+   保存
+========================= */
+
+function saveOutfit() {
+
+
+    const name =
+        document
+        .getElementById("name")
+        .value
+        .trim();
+
+
+    const style =
+        document
+        .getElementById("style")
+        .value;
+
+
+    const note =
+        document
+        .getElementById("note")
+        .value
+        .trim();
+
+
+    if (!name) {
+
+        alert("请先给穿搭取个名字。");
+
+        return;
+
+    }
+
+
+    if (!imageData) {
+
+        alert("请先上传照片。");
+
+        return;
+
+    }
+
+
+    let outfits =
+        getOutfits();
+
+
+    /* 修改 */
+
+    if (editingId !== null) {
+
+
+        const index =
+            outfits.findIndex(
+                outfit =>
+                    outfit.id === editingId
+            );
+
+
+        if (index !== -1) {
+
+            outfits[index].name =
+                name;
+
+            outfits[index].style =
+                style;
+
+            outfits[index].note =
+                note;
+
+            outfits[index].image =
+                imageData;
+
+        }
+
+
+        alert("✨ 修改成功！");
+
+    }
+
+
+    /* 新增 */
+
+    else {
+
+
+        const today =
+            new Date();
+
+
+        const outfit = {
+
+            id: Date.now(),
+
+            name: name,
+
+            style: style,
+
+            note: note,
+
+            image: imageData,
+
+            date:
+                formatDate(today)
+
+        };
+
+
+        outfits.unshift(
+            outfit
+        );
+
+
+        alert("✨ 穿搭保存成功！");
+
+    }
+
+
+    try {
+
+        localStorage.setItem(
+            "outfits",
+            JSON.stringify(outfits)
+        );
+
+    }
+
+    catch(error) {
+
+        alert(
+            "保存失败，可能是存储空间不足。"
+        );
+
+        return;
+
+    }
+
+
+    resetForm();
+
+    showCalendar();
+
+    showOutfits();
+
+}
+
+
+/* =========================
+   日期格式
+========================= */
+
+function formatDate(date) {
+
+    return (
+
+        date.getFullYear()
+        + "-"
+        +
+        String(
+            date.getMonth() + 1
+        ).padStart(2,"0")
+        + "-"
+        +
+        String(
+            date.getDate()
+        ).padStart(2,"0")
+
+    );
+
+}
+
+
+/* =========================
+   日历
+========================= */
+
+function showCalendar() {
+
+
+    const grid =
+        document
+        .getElementById(
+            "calendarGrid"
+        );
+
+
+    const title =
+        document
+        .getElementById(
+            "calendarTitle"
+        );
+
+
+    const firstDay =
+        new Date(
+            currentYear,
+            currentMonth,
+            1
+        );
+
+
+    const lastDay =
+        new Date(
+            currentYear,
+            currentMonth + 1,
+            0
+        );
+
+
+    const firstWeekday =
+        firstDay.getDay();
+
+
+    const totalDays =
+        lastDay.getDate();
+
+
+    title.innerText =
+        `${currentYear}年 ${currentMonth + 1}月`;
+
+
+    grid.innerHTML = "";
+
+
+    /* 空白 */
+
+    for (
+        let i = 0;
+        i < firstWeekday;
+        i++
+    ) {
+
+        const empty =
+            document
+            .createElement("div");
+
+
+        empty.className =
+            "day empty-day";
+
+
+        grid.appendChild(
+            empty
+        );
+
+    }
+
+
+    const outfits =
+        getOutfits();
+
+
+    /* 日期 */
+
+    for (
+        let day = 1;
+        day <= totalDays;
+        day++
+    ) {
+
+
+        const date =
+            `${currentYear}-${String(
+                currentMonth + 1
+            ).padStart(2,"0")}-${String(
+                day
+            ).padStart(2,"0")}`;
+
+
+        /*
+        关键：
+
+        把旧日期先标准化
+        再进行比较
+        */
+
+        const dayOutfits =
+            outfits.filter(
+                outfit =>
+                    normalizeDate(
+                        outfit.date
+                    ) === date
+            );
+
+
+        const cell =
+            document
+            .createElement("div");
+
+
+        cell.className =
+            "day";
+
+
+        if (
+            dayOutfits.length > 0
+        ) {
+
+            cell.classList.add(
+                "has-outfit"
+            );
+
+        }
+
+
+        let html = `
+
+            <div class="day-number">
+                ${day}
+            </div>
+
+        `;
+
+
+        if (
+            dayOutfits.length > 0
+        ) {
+
+
+            if (
+                dayOutfits.length > 1
+            ) {
+
+                html += `
+
+                    <div
+                    class="outfit-count"
+                    >
+                        ${dayOutfits.length}套
+                    </div>
+
+                `;
+
+            }
+
+            else {
+
+                html += `
+
+                    <div
+                    class="outfit-count"
+                    >
+                        👗
+                    </div>
+
+                `;
+
+            }
+
+
+            html += `
+
+                <img
+                class="day-photo"
+                src="${dayOutfits[0].image}"
+                >
+
+            `;
+
+        }
+
+
+        cell.innerHTML =
+            html;
+
+
+        cell.onclick =
+        function() {
+
+
+            if (
+                dayOutfits.length > 0
+            ) {
+
+                showDateOutfits(
+                    date
+                );
+
+            }
+
+        };
+
+
+        grid.appendChild(
+            cell
+        );
+
+    }
+
+}
+
+
+/* =========================
+   日期点击
+========================= */
+
+function showDateOutfits(date) {
+
+
+    const outfits =
+        getOutfits().filter(
+            outfit =>
+                normalizeDate(
+                    outfit.date
+                ) === date
+        );
+
+
+    const list =
+        document
+        .getElementById(
+            "outfitList"
+        );
+
+
+    list.innerHTML = "";
+
+
+    outfits.forEach(
+        outfit => {
+
+            list.appendChild(
+                createCard(
+                    outfit
+                )
+            );
+
+        }
+    );
+
+
+    document
+        .getElementById(
+            "outfitList"
+        )
+        .scrollIntoView({
+            behavior:"smooth"
+        });
+
+}
+
+
+/* =========================
+   卡片
+========================= */
+
+function createCard(outfit) {
+
+
+    const card =
+        document
+        .createElement("div");
+
+
+    card.className =
+        "card";
+
+
+    card.innerHTML = `
+
+        <img
+        src="${outfit.image}"
+        onclick="
+        openImage('${outfit.image}')
+        "
+        >
+
+
+        <div class="card-content">
+
+            <h3>
+                ${outfit.name}
+            </h3>
+
+
+            <div class="style-tag">
+                ${outfit.style}
+            </div>
+
+
+            <div class="note">
+
+                ${
+                    outfit.note ||
+                    "没有记录感受"
+                }
+
+            </div>
+
+
+            <div class="date">
+
+                📅
+                ${normalizeDate(
+                    outfit.date
+                )}
+
+            </div>
+
+
+            <div class="card-buttons">
+
+                <button
+                class="edit-button"
+                onclick="
+                editOutfit(
+                    ${outfit.id}
+                )
+                "
+                >
+                    ✏️ 编辑
+                </button>
+
+
+                <button
+                class="delete-button"
+                onclick="
+                deleteOutfit(
+                    ${outfit.id}
+                )
+                "
+                >
+                    🗑️ 删除
+                </button>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    return card;
+
+}
+
+
+/* =========================
+   显示全部
+========================= */
+
+function showOutfits() {
+
+
+    const outfits =
+        getOutfits();
+
+
+    const list =
+        document
+        .getElementById(
+            "outfitList"
+        );
+
+
+    list.innerHTML = "";
+
+
+    if (
+        outfits.length === 0
+    ) {
+
+        list.innerHTML = `
+
+            <div>
+                还没有穿搭记录。
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    outfits.forEach(
+        outfit => {
+
+            list.appendChild(
+                createCard(
+                    outfit
+                )
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================
+   编辑
+========================= */
+
+function editOutfit(id) {
+
+
+    const outfit =
+        getOutfits().find(
+            item =>
+                item.id === id
+        );
+
+
+    if (!outfit) return;
+
+
+    editingId =
+        id;
+
+
+    document
+        .getElementById(
+            "name"
+        )
+        .value =
+        outfit.name;
+
+
+    document
+        .getElementById(
+            "style"
+        )
+        .value =
+        outfit.style;
+
+
+    document
+        .getElementById(
+            "note"
+        )
+        .value =
+        outfit.note;
+
+
+    imageData =
+        outfit.image;
+
+
+    const preview =
+        document
+        .getElementById(
+            "preview"
+        );
+
+
+    preview.src =
+        outfit.image;
+
+
+    preview.style.display =
+        "block";
+
+
+    document
+        .getElementById(
+            "formTitle"
+        )
+        .innerText =
+        "✏️ 修改穿搭";
+
+
+    document
+        .getElementById(
+            "editingTitle"
+        )
+        .style.display =
+        "block";
+
+
+    document
+        .getElementById(
+            "saveButton"
+        )
+        .innerText =
+        "保存修改";
+
+
+    document
+        .getElementById(
+            "cancelButton"
+        )
+        .style.display =
+        "block";
+
+
+    window.scrollTo({
+
+        top:0,
+
+        behavior:"smooth"
+
+    });
+
+}
+
+
+/* =========================
+   取消
+========================= */
+
+function cancelEdit() {
+
+    resetForm();
+
+}
+
+
+/* =========================
+   重置
+========================= */
+
+function resetForm() {
+
+
+    editingId =
+        null;
+
+
+    imageData =
+        "";
+
+
+    document
+        .getElementById(
+            "name"
+        )
+        .value =
+        "";
+
+
+    document
+        .getElementById(
+            "note"
+        )
+        .value =
+        "";
+
+
+    document
+        .getElementById(
+            "photo"
+        )
+        .value =
+        "";
+
+
+    document
+        .getElementById(
+            "preview"
+        )
+        .style.display =
+        "none";
+
+
+    document
+        .getElementById(
+            "formTitle"
+        )
+        .innerText =
+        "📸 添加今天的穿搭";
+
+
+    document
+        .getElementById(
+            "editingTitle"
+        )
+        .style.display =
+        "none";
+
+
+    document
+        .getElementById(
+            "saveButton"
+        )
+        .innerText =
+        "保存今天的穿搭";
+
+
+    document
+        .getElementById(
+            "cancelButton"
+        )
+        .style.display =
+        "none";
+
+}
+
+
+/* =========================
+   删除
+========================= */
+
+function deleteOutfit(id) {
+
+
+    if (
+        !confirm(
+            "确定删除这套穿搭吗？"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    let outfits =
+        getOutfits();
+
+
+    outfits =
+        outfits.filter(
+            outfit =>
+                outfit.id !== id
+        );
+
+
+    localStorage.setItem(
+        "outfits",
+        JSON.stringify(
+            outfits
+        )
+    );
+
+
+    showCalendar();
+
+    showOutfits();
+
+}
+
+
+/* =========================
+   图片
+========================= */
+
+function openImage(image) {
+
+
+    document
+        .getElementById(
+            "largeImage"
+        )
+        .src =
+        image;
+
+
+    document
+        .getElementById(
+            "imageModal"
+        )
+        .style.display =
+        "flex";
+
+}
+
+
+function closeImage() {
+
+
+    document
+        .getElementById(
+            "imageModal"
+        )
+        .style.display =
+        "none";
+
+}
+
+
+/* =========================
+   上个月
+========================= */
+
+function previousMonth() {
+
+
+    currentMonth--;
+
+
+    if (
+        currentMonth < 0
+    ) {
+
+        currentMonth = 11;
+
+        currentYear--;
+
+    }
+
+
+    showCalendar();
+
+}
+
+
+/* =========================
+   下个月
+========================= */
+
+function nextMonth() {
+
+
+    currentMonth++;
+
+
+    if (
+        currentMonth > 11
+    ) {
+
+        currentMonth = 0;
+
+        currentYear++;
+
+    }
+
+
+    showCalendar();
+
+}
+
+
+/* =========================
+   四季
+========================= */
+
+function selectSeason(season) {
+
+
+    const buttons =
+        document
+        .querySelectorAll(
+            ".season-button"
+        );
+
+
+    buttons.forEach(
+        button =>
+            button.classList.remove(
+                "active"
+            )
+    );
+
+
+    const index = {
+
+        spring:0,
+
+        summer:1,
+
+        autumn:2,
+
+        winter:3
+
+    };
+
+
+    buttons[
+        index[season]
+    ].classList.add(
+        "active"
+    );
+
+
+    const month = {
+
+        spring:2,
+
+        summer:5,
+
+        autumn:8,
+
+        winter:11
+
+    };
+
+
+    currentMonth =
+        month[season];
+
+
+    showCalendar();
+
+}
+
+
+/* =========================
+   启动
+========================= */
+
+showCalendar();
+
+showOutfits();
+
+</script>
+
+</body>
+
+</html>
